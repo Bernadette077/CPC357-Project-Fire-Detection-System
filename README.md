@@ -18,7 +18,7 @@ The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-7 ga
 
 When a **“Danger”** state is triggered, the system automatically packages all the sensor readings, human occupancy status, and GPS coordinates into a single data packet.
 
-  -**User Notification:** A notification is sent to the user device stating there is a “Danger” fire status with all sensor data displayed for viewing.
+  - **User Notification:** A notification is sent to the user device stating there is a “Danger” fire status with all sensor data displayed for viewing.
 
   - **SOS Emergency Alert:** An SOS alert is triggered to send coordinates to a web application map, allowing the Fire Station to see the exact location of the emergency.
 
