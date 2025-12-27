@@ -4,6 +4,22 @@ This project integrates multi-sensor fire detection with real-time cloud alertin
 
 ## Feature
 
-### Fire and Environmental Monitoring
+### 1. Fire and Environmental Monitoring
 
 The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-7 gas sensor, and DHT11 Temperature & Humidity sensor to continuously monitor the surroundings. The logic evaluates the severity of the fire in the environment based on all the sensor’s combined data to prevent false alarms:
+
+  - Safe Status: No fire or gas leak detected. LEDs and buzzer remain inactive.
+
+  - Warning Status: Moderate risk of fire detected. The Yellow LED pulses and the buzzer emits a low-frequency chirp.
+
+  - Danger Status: High fire risk confirmed. The Red LED lights up and the buzzer emits a high-frequency siren.
+
+### 2. IoT Communication and Remote Alerting
+
+When a **“Danger”** state is triggered, the system automatically packages all the sensor readings, human occupancy status, and GPS coordinates into a single data packet.
+
+  -**User Notification:** A notification is sent to the user device stating there is a “Danger” fire status with all sensor data displayed for viewing.
+
+  - **SOS Emergency Alert:** An SOS alert is triggered to send coordinates to a web application map, allowing the Fire Station to see the exact location of the emergency.
+
+  
