@@ -1,4 +1,10 @@
-# Smart IoT Fire Detection System
+# Project CPC357 - Smart IoT Fire Detection System
+
+## Group Members
+1. Bernadette Lee Pei Chen (163517)
+2. Nur Asma Mardhiah binti Roszi (163175)
+
+## Project Overview
 
 This project integrates multi-sensor fire detection with real-time cloud alerting and geolocation tracking. It evaluates environmental hazards and provides localized auditory/visual alerts while publishing emergency telemetry to a cloud-based dashboard. The system is powered by the Maker Feather AIoT S3 and utilizes MQTT protocol for remote monitoring.
 
