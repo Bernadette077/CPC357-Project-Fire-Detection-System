@@ -2,7 +2,7 @@
 
 ## Group Members
 1. Bernadette Lee Pei Chen (163517)
-2. Nur Asma Mardhiah binti Roszi (163175)
+2. Nur Asma Mardhiah binti Roszi (162175)
 
 ## Project Overview
 
