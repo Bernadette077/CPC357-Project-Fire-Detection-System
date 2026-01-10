@@ -1,4 +1,4 @@
-# Project CPC357 - Smart IoT Fire Detection System
+# Project CPC357 - Smart Residential Fire Detection System (FireAlert)
 
 ## Group Members
 1. Bernadette Lee Pei Chen (163517)
