@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FireAlert: Smart Fire Detection System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron&family=Roboto&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --danger: #ef4444; --border: #334155; --accent: #3b82f6; --warning: #f59e0b; --success: #10b981; }
+        body { background: var(--bg); color: #f8fafc; font-family: 'Roboto', sans-serif; margin: 0; padding: 20px; }
+        .grid { display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        #map { height: 450px; border-radius: 12px; }
+        #status-badge { font-family: 'Orbitron'; padding: 10px 20px; border-radius: 30px; border: 2px solid; text-align: center; font-weight: bold; min-width: 150px; }
+        .status-safe { border-color: var(--success); color: var(--success); }
+        .status-warning { border-color: var(--warning); color: var(--warning); box-shadow: 0 0 10px var(--warning); }
+        .status-danger { border-color: var(--danger); color: var(--danger); box-shadow: 0 0 15px var(--danger); animation: pulse 1s infinite; }
+        #live-clock { font-family: 'Orbitron'; color: #94a3b8; font-size: 0.85rem; letter-spacing: 1px; margin-top: 5px; }
+        .chart-container { width: 100%; overflow-x: auto; overflow-y: hidden; }
+        .chart-wrapper { width: 100%; height: 120px; } 
+        .sensor-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+        .sensor-head { background: #0f172a; border: 1px solid var(--border); border-radius: 4px; padding: 5px; text-align: center; font-size: 0.7rem; font-family: 'Orbitron'; }
+        .active-fire { background: var(--danger); color: white; border-color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.85rem; }
+        th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { color: #94a3b8; font-family: 'Orbitron'; font-size: 0.75rem; letter-spacing: 1px; }
+        .timestamp-cell { color: #3b82f6; font-family: 'Orbitron'; font-size: 0.75rem; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <header style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+        <div>
+            <h1 style="font-family: 'Orbitron'; letter-spacing: 1px; color: #f8fafc; margin:0;">
+                FireAlert: <span style="color: #3b82f6; font-size: 0.9em;">Smart Fire Detection System</span>
+            </h1>
+            <div id="live-clock">--:--:--</div>
+        </div>
+        <div id="status-badge">INITIALIZING</div>
+    </header>
+
+    <div class="grid">
+        <div class="sidebar">
+            <div class="card">
+                <h3 style="margin-top:0; font-size: 0.9rem; color: #94a3b8;">LIVE TELEMETRY</h3>
+                <p>Temp: <span id="temp" style="font-weight:bold; font-size:1.2rem; color:var(--danger)">--</span>°C</p>
+                <p>Hum: <span id="hum" style="font-weight:bold; font-size:1.2rem; color:var(--accent)">--</span>%</p>
+                <p>Smoke: <span id="smoke" style="font-weight:bold; font-size:1.2rem;">--</span> ppm</p>
+                <p>Motion: <span id="motion" style="font-weight:bold; font-family:'Orbitron';">--</span></p>
+                
+                <h4 style="font-size: 0.7rem; color: #94a3b8; margin-bottom:5px;">FLAME ARRAY (S1-S5)</h4>
+                <div class="sensor-grid">
+                    <div id="s1" class="sensor-head">S1</div>
+                    <div id="s2" class="sensor-head">S2</div>
+                    <div id="s3" class="sensor-head">S3</div>
+                    <div id="s4" class="sensor-head">S4</div>
+                    <div id="s5" class="sensor-head">S5</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0; font-size: 0.8rem; color: #94a3b8;">THERMAL TREND</h3>
+                <div class="chart-container"><div class="chart-wrapper"><canvas id="tempChart"></canvas></div></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-top:0; font-size: 0.8rem; color: #94a3b8;">HUMIDITY TREND</h3>
+                <div class="chart-container"><div class="chart-wrapper"><canvas id="humChart"></canvas></div></div>
+            </div>
+            <div class="card">
+                <h3 style="margin-top:0; font-size: 0.8rem; color: #94a3b8;">SMOKE CONCENTRATION</h3>
+                <div class="chart-container"><div class="chart-wrapper"><canvas id="smokeChart"></canvas></div></div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card" style="padding:5px;"><div id="map"></div></div>
+            <div class="card">
+                <h3 style="font-family:'Orbitron'; font-size: 1rem;">INCIDENT_LOG</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TIMESTAMP</th>
+                            <th>EVENT_ID</th>
+                            <th>STATUS</th>
+                            <th>TEMP</th>
+                            <th>LOCATION</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Init EmailJS and Dashboard clock
+        emailjs.init("VECfXxMJIIhxJnCD8");
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleString('en-US');
+        }
+        setInterval(updateClock, 1000);
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBnHWACIq-HES_USXmR5Q6SRhDLvlIVJG0",
+            databaseURL: "https://smart-fire-detection-sys-38ddd-default-rtdb.firebaseio.com/",
+            projectId: "smart-fire-detection-sys-38ddd"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Initialize Dark Mode Map
+        var map = L.map('map').setView([5.356128, 100.295650], 16);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+        var marker = L.marker([5.356128, 100.295650]).addTo(map);
+
+        // Helper to generate trend charts
+        function createChart(id, label, color, unit) {
+            return new Chart(document.getElementById(id), {
+                type: 'line',
+                data: { labels: [], datasets: [{ label: label, data: [], borderColor: color, fill: true, tension: 0.4 }] },
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        const tempChart = createChart('tempChart', 'Temp', '#ef4444', '°C');
+        const humChart = createChart('humChart', 'Hum', '#3b82f6', '%');
+        const smokeChart = createChart('smokeChart', 'Smoke', '#94a3b8', 'ppm');
+
+        let lastStatus = "SAFE";
+
+        // Listen for real-time hardware updates
+        db.ref('current_status').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if(!data) return;
+
+            // Update UI elements
+            document.getElementById('temp').innerText = data.temp;
+            document.getElementById('hum').innerText = data.hum;
+            document.getElementById('smoke').innerText = data.smoke;
+            document.getElementById('motion').innerText = data.motion === 1 ? "DETECTED" : "NONE";
+            
+            // Toggle Flame Sensor Grid UI
+            if(data.sensors) {
+                for(let i=1; i<=5; i++) {
+                    const sElem = document.getElementById('s'+i);
+                    sElem.className = (data.sensors['S'+i] === 1) ? 'sensor-head active-fire' : 'sensor-head';
+                }
+            }
+
+            // Update Status Badge and Map
+            const badge = document.getElementById('status-badge');
+            badge.innerText = data.status;
+            badge.className = data.status === "DANGER" ? "status-danger" : (data.status === "WARNING" ? "status-warning" : "status-safe");
+
+            if(data.lat && data.lng) { marker.setLatLng([data.lat, data.lng]); map.panTo([data.lat, data.lng]); }
+
+            // Trigger Email Alert only on NEW Danger events
+            if(data.status === "DANGER" && lastStatus !== "DANGER") { triggerAlert(data); }
+            lastStatus = data.status;
+
+            // Push values to Trend Charts
+            function updateChartData(chart, newVal) {
+                const now = new Date().toLocaleTimeString();
+                chart.data.labels.push(now);
+                chart.data.datasets[0].data.push(newVal);
+                if(chart.data.labels.length > 20) chart.data.labels.shift(); // Keep only last 20 points
+                chart.update();
+            }
+            updateChartData(tempChart, data.temp);
+            updateChartData(humChart, data.hum);
+            updateChartData(smokeChart, data.smoke);
+        });
+
+        // Populate historical log table
+        db.ref('history').limitToLast(10).on('child_added', (snapshot) => {
+            const e = snapshot.val();
+            const incidentTime = e.timestamp ? new Date(e.timestamp).toLocaleString() : "Just Now";
+            
+            const row = `<tr>
+                <td class="timestamp-cell">${incidentTime}</td>
+                <td>#${snapshot.key.slice(-5)}</td>
+                <td style="color:#ef4444; font-weight:bold;">FIRE_ALERT</td>
+                <td>${e.temp}°C</td>
+                <td>COORDS_LOCKED</td>
+            </tr>`;
+            document.getElementById('logBody').insertAdjacentHTML('afterbegin', row);
+        });
+
+        // Notification Dispatcher
+        function triggerAlert(data) {
+            new Audio('https://www.soundjay.com/buttons/sounds/beep-01a.mp3').play();
+
+            if (data.status === "DANGER") {
+                emailjs.send("service_m1bhwlb", "template_ybrol7b", {
+                    status: "FIRE_ALERT: CRITICAL THREAT",
+                    temp: data.temp,
+                    smoke: data.smoke,
+                    location: data.lat + "," + data.lng,
+                    to_email: "bernadettelee111@gmail.com" 
+                })
+                .then(() => console.log('EMERGENCY_EMAIL_SENT'))
+                .catch((err) => console.log('NOTIFICATION_ERROR', err));
+            }
+        }
+    </script>
+</body>
+</html>
