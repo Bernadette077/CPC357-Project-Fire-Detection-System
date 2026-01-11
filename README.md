@@ -29,6 +29,7 @@ When a **“Danger”** state is triggered, the system automatically packages al
   - **SOS Emergency Alert:** An SOS alert is triggered to send coordinates to a web application map, allowing the Fire Station to see the exact location of the emergency.
 
 ### 3. Data Monitoring and Analysis
+<img width="1812" height="959" alt="image" src="https://github.com/user-attachments/assets/c22ec8d5-2393-4a78-9d3c-8a8239386d70" />
 
 - **Real-Time Visualization:** The system converts raw sensor data into live, scannable telemetry, allowing for immediate situational awareness of Temperature, Humidity, and Smoke levels.
 
