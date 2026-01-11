@@ -14,7 +14,7 @@ This project integrates multi-sensor fire detection with real-time cloud alertin
 
 <img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9a71ca01-f01c-4f22-b14e-89ecf9c975dc" />
 
-The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-7 gas sensor, and DHT11 Temperature & Humidity sensor to continuously monitor the surroundings. The logic evaluates the severity of the fire in the environment based on all the sensor’s combined data to prevent false alarms:
+The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-5 gas sensor, and DHT11 Temperature & Humidity sensor to continuously monitor the surroundings. The logic evaluates the severity of the fire in the environment based on all the sensor’s combined data to prevent false alarms:
 
   - Safe Status: No fire or gas leak detected. LEDs and buzzer remain inactive.
 
