@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-This project integrates multi-sensor fire detection with real-time cloud alerting and geolocation tracking. It evaluates environmental hazards and provides localized auditory/visual alerts while publishing emergency telemetry to a cloud-based dashboard. The system is powered by the Maker Feather AIoT S3 and utilizes MQTT protocol for remote monitoring.
+This project integrates multi-sensor fire detection with real-time cloud alerting and geolocation tracking. It evaluates environmental hazards and provides localized auditory/visual alerts while publishing emergency telemetry to a cloud-based dashboard. The system is powered by the Maker Feather AIoT S3 and Firebase for remote monitoring.
 
 ## Feature
 
