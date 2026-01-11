@@ -12,7 +12,7 @@ This project integrates multi-sensor fire detection with real-time cloud alertin
 
 ### 1. Fire and Environmental Monitoring
 
-<img width="1585" height="715" alt="image" src="https://github.com/user-attachments/assets/c6e88560-a008-4c9e-b4c2-a77a971b597b" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9a71ca01-f01c-4f22-b14e-89ecf9c975dc" />
 
 The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-7 gas sensor, and DHT11 Temperature & Humidity sensor to continuously monitor the surroundings. The logic evaluates the severity of the fire in the environment based on all the sensor’s combined data to prevent false alarms:
 
@@ -24,7 +24,7 @@ The system utilizes multiple sensors such as the 5-Channel Flame sensor, MQ-7 ga
 
 ### 2. IoT Communication and Remote Alerting
 
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/9a71ca01-f01c-4f22-b14e-89ecf9c975dc" />
+<img width="1585" height="715" alt="image" src="https://github.com/user-attachments/assets/c6e88560-a008-4c9e-b4c2-a77a971b597b" />
 
 When a **“Danger”** state is triggered, the system automatically packages all the sensor readings, human occupancy status, and GPS coordinates into a single data packet.
 
